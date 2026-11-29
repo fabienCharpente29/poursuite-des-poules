@@ -1,0 +1,22 @@
+name: Publier la version
+# Bouton « Run workflow » : crée la release GitHub avec l'APK et version.json
+# (ce que le bouton « Mise à jour disponible » du jeu va lire).
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - name: Créer la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOM=$(jq -r .nom apk/version.json)
+          gh release create "v$NOM" apk/poursuite-des-poules.apk apk/version.json \
+            --title "Version $NOM" --notes "À la poursuite des poules, version $NOM (Android)." \
+            --target "$GITHUB_SHA" --latest
